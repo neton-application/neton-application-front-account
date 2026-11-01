@@ -169,6 +169,7 @@ const messages: Record<string, string> = {
   "error.REFRESH_TOKEN_EXPIRED": "登录已过期，请重新登录",
   "error.REFRESH_TOKEN_REVOKED": "登录已失效，请重新登录",
   "error.DEVICE_ID_REQUIRED": "缺少设备标识",
+  "error.INVALID_DEVICE_ID": "设备标识不合法",
   "error.INVALID_MOBILE": "手机号格式不正确",
   "error.MOBILE_IN_USE": "该手机号已被其他账号使用",
   "error.MOBILE_ALREADY_BOUND": "账号已绑定手机号",

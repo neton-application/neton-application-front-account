@@ -169,6 +169,7 @@ const messages: Record<string, string> = {
   "error.REFRESH_TOKEN_EXPIRED": "Sign-in expired, please sign in again",
   "error.REFRESH_TOKEN_REVOKED": "Sign-in revoked, please sign in again",
   "error.DEVICE_ID_REQUIRED": "Device ID is required",
+  "error.INVALID_DEVICE_ID": "Invalid device ID",
   "error.INVALID_MOBILE": "Invalid mobile number",
   "error.MOBILE_IN_USE": "Mobile number is already in use",
   "error.MOBILE_ALREADY_BOUND": "A mobile number is already linked to this account",

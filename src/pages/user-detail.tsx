@@ -106,7 +106,7 @@ export default function AccountUserDetailPage() {
   const [passwordOpen, setPasswordOpen] = React.useState(false);
   const [password, setPassword] = React.useState("");
   const [passwordAgain, setPasswordAgain] = React.useState("");
-  const [walletForm, setWalletForm] = React.useState<{ mode: "balance" | "recharge" | "deduct"; amount: number; remark: string } | null>(null);
+  const [walletForm, setWalletForm] = React.useState<{ requestId: string; mode: "balance" | "recharge" | "deduct"; amount: number; remark: string } | null>(null);
 
   React.useEffect(() => setPage(1), [tab]);
 
@@ -182,8 +182,8 @@ export default function AccountUserDetailPage() {
 
   const walletMutation = useMutation({
     mutationFn: (value: NonNullable<typeof walletForm>) => value.mode === "balance"
-      ? apiWrite<void>("/admin/pay/wallet/update-balance", "PUT", { userId: uid, balance: value.amount })
-      : apiWrite<void>(`/admin/pay/wallet/manual-${value.mode}`, "POST", { userId: uid, amount: value.amount, remark: value.remark.trim() }),
+      ? apiWrite<void>("/admin/pay/wallet/update-balance", "PUT", { requestId: value.requestId, userId: uid, balance: value.amount })
+      : apiWrite<void>(`/admin/pay/wallet/manual-${value.mode}`, "POST", { requestId: value.requestId, userId: uid, amount: value.amount, remark: value.remark.trim() }),
     onSuccess: async () => {
       setWalletForm(null);
       await client.invalidateQueries({ queryKey: ["member-user-wallet", uid] });
@@ -298,7 +298,7 @@ export default function AccountUserDetailPage() {
             {canUpdate && current && <Button variant="outline" onClick={() => { setActionError(null); setEditing({ mobile: current.mobile ?? "", nickname: current.nickname ?? "", avatar: current.avatar ?? "", status: current.status ?? 1, groupId: profile.data?.groupId ? String(profile.data.groupId) : "" }); }}>{t("detail.action.editProfile")}</Button>}
             {canProfileUpdate && current && <Button variant="outline" onClick={() => { setActionError(null); setLevelId(profile.data?.levelId ? String(profile.data.levelId) : ""); setLevelOpen(true); }}>{t("detail.action.changeLevel")}</Button>}
             {canProfileUpdate && <Button variant="outline" onClick={() => { setActionError(null); setPointDelta(0); setPointOpen(true); }}>{t("user.action.adjustPoint")}</Button>}
-            {canWalletUpdate && <Button variant="outline" onClick={() => { setActionError(null); setWalletForm({ mode: "recharge", amount: 0, remark: "" }); }}>{t("detail.action.adjustBalance")}</Button>}
+            {canWalletUpdate && <Button variant="outline" onClick={() => { setActionError(null); setWalletForm({ requestId: crypto.randomUUID(), mode: "recharge", amount: 0, remark: "" }); }}>{t("detail.action.adjustBalance")}</Button>}
             {canResetPassword && <Button variant="outline" onClick={() => { setActionError(null); setPassword(""); setPasswordAgain(""); setPasswordOpen(true); }}>{t("user.action.resetPassword")}</Button>}
           </>
         }

@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { apiFetch, apiWrite } from "@neton/application-front-runtime/client";
+import { useSession } from "@neton/application-front-runtime/client-context";
+import { financialWrite, apiFetch, apiWrite } from "@neton/application-front-runtime/client";
 import { useMutation, usePermission, useQuery, useQueryClient } from "@neton/application-front-runtime/client-context";
 import { formatDateTime, formatMoney, type PageResponse } from "@neton/application-front-runtime/types";
 import { useT, type Translate } from "@neton/application-front-runtime/i18n";
@@ -71,6 +72,7 @@ const genderLabel = (t: Translate, gender: number) => (gender === 1 ? t("detail.
  * 全部按权限点出现 —— 没装 member 或没有对应权限时，这些区块自然隐藏。
  */
 export default function AccountUserDetailPage() {
+  const actor = useSession().user.userId;
   const t = useT("account");
   const describeError = useDescribeError("account");
   const describeFieldErrors = useDescribeFieldErrors("account");
@@ -182,8 +184,8 @@ export default function AccountUserDetailPage() {
 
   const walletMutation = useMutation({
     mutationFn: (value: NonNullable<typeof walletForm>) => value.mode === "balance"
-      ? apiWrite<void>("/admin/pay/wallet/update-balance", "PUT", { requestId: value.requestId, userId: uid, balance: value.amount })
-      : apiWrite<void>(`/admin/pay/wallet/manual-${value.mode}`, "POST", { requestId: value.requestId, userId: uid, amount: value.amount, remark: value.remark.trim() }),
+      ? financialWrite<void>(actor, "/admin/pay/wallet/update-balance", "PUT", { requestId: value.requestId, userId: uid, balance: value.amount })
+      : financialWrite<void>(actor, `/admin/pay/wallet/manual-${value.mode}`, "POST", { requestId: value.requestId, userId: uid, amount: value.amount, remark: value.remark.trim() }),
     onSuccess: async () => {
       setWalletForm(null);
       await client.invalidateQueries({ queryKey: ["member-user-wallet", uid] });
